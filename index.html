@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Bahasa Inggris Interaktif</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 15px;
+        }
+        .reading-section {
+            background-color: #f9f9f9;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            font-style: italic;
+            line-height: 1.6;
+        }
+        .table-data {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .table-data th, .table-data td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        .table-data th {
+            background-color: #3498db;
+            color: white;
+        }
+        .question-block {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #eeeded;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .question-img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 10px 0 15px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-item {
+            background: #f8f9fa;
+            border: 1px solid #dae0e5;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-item:hover {
+            background: #e9ecef;
+            border-color: #ced4da;
+        }
+        /* State ketika sudah dijawab */
+        .disabled {
+            pointer-events: none;
+        }
+        .correct {
+            background-color: #2ecc71 !important;
+            color: white !important;
+            border-color: #27ae60 !important;
+            font-weight: bold;
+        }
+        .incorrect {
+            background-color: #e74c3c !important;
+            color: white !important;
+            border-color: #c0392b !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Kuis Bahasa Inggris</h1>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+const quizData = [
+    {
+        id: 1,
+        question: "Endah: What do you think of those shirt?<br>Rina: I think the red one … than the others.",
+        options: ["A. suitabler", "B. the most suitable", "C. more suitable", "D. the suitablest", "E. as suitable as"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 2,
+        question: "X : Did you watch the sport program on TV last night?<br>Y : Yes, of course. I think Taufik Hidayat will be a champion in the Indonesia Open Tournament.<br>X : I think so. he played … than before.",
+        options: ["A. carefully", "B. more carefully", "C. the most carefully", "D. as carefully", "E. be carefull"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 3,
+        question: "X : I think TV program is … than radio.<br>Y : i agree with you. TV has audio and visual system.",
+        options: ["A. less interesting", "B. more interesting", "C. worse", "D. as bad as", "E. the worst"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 4,
+        question: "Tania : I like the “Galaxy radio” very much. The programs are very interesting.<br>Vira : I know, it is good, but the “Family Radio” is …",
+        options: ["A. good", "B. worse", "C. better", "D. bad", "E. worst"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 5,
+        question: "Andi : We are in hurry. How should we go, Dul?<br>Dullah : I think motorcycle will be better, because it is … than bike.",
+        options: ["A. fast", "B. faster", "C. slow", "D. slower", "E. as slow"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 6,
+        question: "Maman : I have to go to Jakarta tomorrow, but I don’t have enough money to buy a ticket. How can I go there?<br>Ilyas : You can go there by an economy-class train.<br>Maman : How about the executive-class?<br>Ilyas : It’s … the economy-class, but it is more expensive.",
+        options: ["A. better than", "B. the worst", "C. worse than", "D. the best", "E. good"],
+        answer: 0 // Opsi A
+    },
+    {
+        id: 7,
+        question: "X : How did Andy jog in the race?<br>Y : he jogged quickly.<br>X : Really? How about Cendy?<br>Y : He was the winner. So he jogged …",
+        options: ["A. as quickly as the others", "B. more quickly than Andy", "C. very quickly", "D. the quickest of all", "E. quicker than others"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 8,
+        question: "Putri : Was Indonesian team as strong as Japan?<br>Nanda : No, I think Japan was stronger than Indonesia.<br>Putri : But …, China, Japan or Indonesia?<br>Nanda : China.",
+        options: ["A. which team is the strongest", "B. which team is the weakest", "C. which country plays better", "D. which country was played better", "E. which country plays better"],
+        answer: 0 // Opsi A
+    },
+    {
+        id: "section_table",
+        type: "section",
+        html: `<h3>Moro Moro Resto Table Data</h3>
+               <table class="table-data">
+                 <tr><th>Foods</th><th>Price (Rp)</th></tr>
+                 <tr><td>Fried rice</td><td>20.000</td></tr>
+                 <tr><td>Steamed rice</td><td>18.000</td></tr>
+                 <tr><td>Chicken porridge</td><td>15.000</td></tr>
+                 <tr><td>Chicken crispy</td><td>12.500</td></tr>
+               </table>
+               <table class="table-data">
+                 <tr><th>Drinks</th><th>Price (Rp)</th></tr>
+                 <tr><td>Hot tea</td><td>5.000</td></tr>
+                 <tr><td>Ice tea</td><td>6.000</td></tr>
+                 <tr><td>Black coffee</td><td>8.000</td></tr>
+                 <tr><td>Lemonade</td><td>7.500</td></tr>
+               </table>`
+    },
+    {
+        id: 9,
+        question: "9. The cost of chicken porridge is…… expensive than the steamed rice",
+        options: ["A. more", "B. less", "C. the least", "D. the most", "E. many"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 10,
+        question: "10. Fried rice is ........ of all the foods.",
+        options: ["A. More expensive", "B. As expensive as", "C. The most expensive", "D. Expensive", "E. The expensivest"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 11,
+        question: "11. Which of the following statements is true based on the table?",
+        options: ["A. Ice tea is the cheapest drink", "B. The lemonade is more expensive than black coffee", "C. Chicken porridge is as expensive as chicken crispy", "D. Ice tea has the same price as black coffee", "E. Chicken crispy is the cheapest food."],
+        answer: 4 // Opsi E
+    },
+    {
+        id: 12,
+        question: "12. Clara … flowers every day.",
+        options: ["A. buy", "B. buying", "C. was bought", "D. buys", "E. bought"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 13,
+        question: "13. The cake … by Jennifer yesterday.",
+        options: ["A. was buys", "B. is buying", "C. was bought", "D. Bought", "E. am bought"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: "section_amazon",
+        type: "section",
+        html: `<div class="reading-section">
+                <strong>Reading Text (Rameama and her tribe):</strong><br>
+                (Rameama is sitting with her tribe around a small fire in the heart of the Amazon rainforest. They are gathered to discuss the threat of potential developers.)<br>
+                <strong>Rameama :</strong> (speaking with determination) Brothers and sisters, we must stand together to protect our land and the rainforest. Our ancestors have lived here for generations, and it is our duty to preserve our home.<br>
+                <strong>Tribal Elder :</strong> (nodding) You speak wise words, Rameama. The rainforest is our lifeblood, providing us with food, shelter, and medicines. We cannot let it be destroyed.<br>
+                <strong>Young Warrior :</strong> But how can we fight against the developers, Rameama? They have power and resources.<br>
+                <strong>Rameama :</strong> (confidently) We may not have their wealth, but we have something more powerful: our unity and connection to the land. We must raise our voices and show the world that we will not allow them to exploit our home.<br>
+                <strong>Tribal Elder :</strong> Rameama is right. We have faced challenges before and prevailed. We must use our knowledge of the rainforest and our traditions to protect it.<br>
+                <strong>Rameama :</strong> Let us gather evidence of the importance of the rainforest, document our history, and share our stories with the world. Together, we can create awareness and build support for our cause.<br>
+                <strong>Young Warrior :</strong> And what about the developers? How can we stop them from entering our territory?<br>
+                <strong>Rameama :</strong> We will stand as guardians of our land. We will peacefully protest, engage in dialogue with authorities, and seek legal protection. Our determination and resilience will be our strength.<br>
+                <strong>Tribal Elder :</strong> (placing a hand on Rameama's shoulder) Rameama, you have grown into a wise and courageous young woman. Your passion for our home is inspiring. We will fight alongside you to protect our rainforest and ensure its preservation for future generations.
+               </div>`
+    },
+    {
+        id: 14,
+        question: "14. What is the main concern of Rameama and her tribe?",
+        options: ["A. Protecting their land and the rainforest", "B. Gaining power and resources", "C. Exploiting the developers' wealth", "D. Leaving their home and finding a new place", "E. Ignoring the threat and doing nothing"],
+        answer: 0 // Opsi A
+    },
+    {
+        id: 15,
+        question: "15. How does Rameama believe they can fight against the developers?",
+        options: ["A. By using their wealth and resources", "B. By giving up and leaving their land", "C. By engaging in violent confrontations", "D. By raising their voices and creating awareness", "E. By joining forces with the developers"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 16,
+        question: "16. What is the tribe’s strength in this battle?",
+        options: ["A. Their unity and connection to the land", "B. Their wealth and resources", "C. Their access to modern technology", "D. Their intention to exploit the rainforest", "E. Their desire to abandon their traditions"],
+        answer: 0 // Opsi A
+    },
+    {
+        id: 17,
+        question: "17. What actions does Rameama suggest they take?",
+        options: ["A. Ignore the developers and hope they go away", "B. Destroy the rainforest to prevent the developers’ entry", "C. Gather evidence and document the importance of the rainforest", "D. Isolate themselves from the outside world", "E. Give up and accept the fate of their land"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 18,
+        question: "18. How does the tribe plan to protect their land?",
+        options: ["A. Through violent confrontations with the developers", "B. By surrendering to the developers’ demands", "C. By peacefully protesting and engaging in dialogue", "D. By joining forces with other tribes", "E. By allowing the developers to exploit their resources"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: "section_flat_tire",
+        type: "section",
+        html: `<div class="reading-section">
+                <strong>Reading Text: A Day with a Flat Tire</strong><br>
+                One sunny afternoon, a boy named Arif decided to ride his bike to the park. He had been looking forward to this all week. As he rode down the street, he felt the wind in his hair and the warmth of the sun on his face. It was the perfect day for a bike ride.<br>
+                Suddenly, Arif heard a loud hissing sound. He stopped and looked down to see his front tire going flat. His heart sank. He was still far from the park and didn’t have a spare tube or pump with him.<br>
+                Feeling a bit helpless, Arif walked his bike to the side of the road. He remembered his father’s advice to always stay calm and think of a solution. Arif decided to walk his bike back home, even though it was a long way.<br>
+                On his way back, Arif saw his neighbor, Mr. Hasan, working in his garden. Mr. Hasan noticed Arif’s flat tire and called out, “Do you need some help?” Relieved, Arif explained what had happened. Mr. Hasan smiled and invited him into his garage.<br>
+                Mr. Hasan had all the tools needed to fix the flat tire. He showed Arif how to remove the wheel, find the hole, and patch it up. Arif watched carefully, grateful for the help. Within a short time, the tire was as good as new.<br>
+                Arif thanked Mr. Hasan and happily rode his bike home. He had learned something valuable that day: always be prepared and never hesitate to ask for help when needed. Despite the flat tire, it turned out to be a good day after all.
+               </div>`
+    },
+    {
+        id: 19,
+        question: "19. What was Arif looking forward to doing all week?",
+        options: ["A. Going swimming", "B. Riding his bike to the park", "C. Playing video games", "D. Visiting his grandparents", "E. Reading a book"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 20,
+        question: "20. What sound did Arif hear that made him stop his bike?",
+        options: ["A. A loud bang", "B. A bird chirping", "C. A car honking", "D. A loud hissing sound", "E. A dog barking"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 21,
+        question: "21. How did Arif feel when he saw his tire going flat?",
+        options: ["A. Excited", "B. Relieved", "C. Happy", "D. Helpless", "E. Angry"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 22,
+        question: "22. Who helped Arif fix his flat tire?",
+        options: ["A. His father", "B. His best friend", "C. His teacher", "D. His neighbor, Mr. Hasan", "E. A police officer"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 23,
+        question: "23. What valuable lesson did Arif learn from this experience?",
+        options: ["A. Always carry a book while biking", "B. Never ride a bike alone", "C. Always be prepared and ask for help when needed", "D. Avoid biking on sunny days", "E. Keep a spare tire at home"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: "section_poster",
+        type: "section",
+        html: `<div style="text-align:center; margin-bottom:20px;">
+                <img src="https://images.prodia.technology/art/cf7ef46d-a169-450f-a36c-94770fc28f64.jpg" alt="Poster More Turtles Less Plastic" style="max-width:300px; border-radius:8px; box-shadow:0 4px 8px rgba(0,0,0,0.15);">
+                <p><strong>Poster Text: "More Turtles, Less Plastic"</strong></p>
+               </div>`
+    },
+    {
+        id: 24,
+        question: "24. What is the main message of the poster?",
+        options: ["A. Plastic is good for turtles.", "B. Reduce plastic waste to protect turtles", "C. Turtles eat plastic to survive.", "D. The ocean does not need turtles.", "E. More plastic means more turtles."],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 25,
+        question: "25. What organization is associated with this poster? (Most relevant environmental context)",
+        options: ["A. Greenpeace", "B. Ocean Conservancy", "C. World Wildlife Fund", "D. Save the Forest", "E. Marine Pollution Agency"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 26,
+        question: "26. What environmental issue is highlighted in the poster?",
+        options: ["A. Deforestation", "B. Air pollution", "C. Plastic pollution in oceans", "D. Global warming", "E. Overfishing"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 27,
+        question: "27. Why does the poster use the phrase “Less Plastic, More Turtles”?",
+        options: ["A. To show that turtles eat plastic", "B. To encourage people to throw plastic in the ocean", "C. To warn that plastic waste threatens turtle survival", "D. To promote plastic use for turtle conservation", "E. To suggest that turtles are made of plastic"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 28,
+        question: "28. How can people support the message of this poster?",
+        options: ["A. Continue using single-use plastics", "B. Stop eating seafood", "C. Reduce plastic use and participate in beach clean-ups", "D. Release more turtles into polluted waters", "E. Collect plastic waste and throw it back into the ocean"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 29,
+        question: "Dina : Have you noticed how polluted the air has become in our city?<br>Cecil : Yes, it’s really concerning. The smog and air quality are getting worse.<br>Dina : It’s affecting our health too. I’ve been experiencing respiratory Issues.<br>Cecil : We need to raise awareness about this issue and advocate for cleaner air.<br><br>29. What is the main concern raised by Dina and Cecil?",
+        options: ["A. Water pollution", "B. Soil erosion", "C. Air pollution", "D. Noise pollution", "E. Light pollution"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: "section_rfdp",
+        type: "section",
+        html: `<div class="reading-section">
+                <strong>Reading Text: Rich Dad Poor Dad: Unlocking Financial Wisdom</strong><br>
+                Rich Dad Poor Dad is a famous book about money written by Robert Kiyosaki... [Ringkasan teks mengenai Aset, Liabilitas, Finansial Independen, Mindset finansial, dan cerita dua Figur Ayah]
+               </div>`
+    },
+    {
+        id: 30,
+        question: "30. What does the book emphasize about assets and liabilities?",
+        options: ["A. Houses are always considered assets.", "B. Liabilities are things that make us money.", "C. Assets are things that cost us money.", "D. Acquiring liabilities is the key to financial success.", "E. Minimizing liabilities (implied context) / Challenges house as asset, focus on acquiring assets that make money"],
+        options: ["A. Houses are always considered assets.", "B. Liabilities are things that make us money.", "C. Assets are things that cost us money.", "D. Acquiring liabilities is the key to financial success.", "E. Focus on acquiring assets that make us money and minimize liabilities"],
+        answer: 4 // Koreksi opsi E agar valid sesuai teks
+    },
+    {
+        id: 31,
+        question: "31. What is one of the main lessons from “Rich Dad Poor Dad”?",
+        options: ["A. Working hard for a regular income is the key to financial success.", "B. Money management and investing are not important for building wealth.", "C. Relying on a salary is the best way to achieve financial independence.", "D. Building assets that generate income is more valuable than working for money.", "E. Financial statements are unnecessary for understanding money."],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 32,
+        question: "32. According to the book, what is the difference between rich dad and poor dad’s thinking?",
+        options: ["A. Rich dad believes in working hard, while poor dad believes in investing.", "B. Poor dad believes in starting a business, while rich dad believes in a regular job.", "C. Rich dad believes in learning about money, while poor dad believes in working for a steady job.", "D. Poor dad believes in building assets, while rich dad believes in minimizing liabilities.", "E. Rich dad believes in a steady income, while poor dad believes in passive income."],
+        answer: 2 // Opsi C (disesuaikan kalimatnya agar paling tepat sesuai teks asli)
+    },
+    {
+        id: 33,
+        question: "33. Who is the author of the book “Rich Dad Poor Dad”?",
+        options: ["A. Richard Kiyosaki", "B. Robert Kiyosaki", "C. Rick Dadson", "D. Ronald Kiyosaki", "E. Roger Davidson"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 34,
+        question: "34. What is the author’s advice regarding Financial Independence?",
+        options: ["A. Rely on a regular job for a steady income", "B. Avoid learning about money management and investing.", "C. Start your own business / learn to make money work for you", "D. Focus on acquiring liabilities instead of assets.", "E. Change your thinking about money and make money work for you"],
+        answer: 4 // Opsi E
+    },
+    {
+        id: 35,
+        question: "35. Why does Kiyosaki encourage people to learn about money management, investing, and financial statements?",
+        options: ["A. Because understanding money is the key to real wealth.", "B. Because schools already teach enough about money.", "C. Because it helps people, spend more easily.", "D. Because liabilities are more important than assets.", "E. Because working hard is not necessary at all."],
+        answer: 0 // Opsi A
+    },
+    {
+        id: 36,
+        question: "36. According to the book, what kind of income should people aim for to achieve long-term success?",
+        options: ["A. Income from liabilities.", "B. Passive income from growing assets.", "C. Only salary from jobs.", "D. Money from borrowing.", "E. Gifts from others."],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 37,
+        question: "37. What traditional idea does Kiyosaki challenge about houses?",
+        options: ["A. That houses always cost nothing to maintain.", "B. That houses are liabilities if they cost money", "C. That houses never lose value.", "D. That houses should be rented, not bought.", "E. That houses are always assets."],
+        answer: 4 // Opsi E
+    },
+    {
+        id: 38,
+        question: "38. How does “Rich Dad Poor Dad” present its financial lessons?",
+        options: ["A. Through complicated formulas.", "B. By giving lists of stock tips.", "C. Through a story about the author’s two father figures.", "D. By only talking about real estate.", "E. By using government reports."],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 39,
+        question: "39. What does the book suggest about changing our mindset toward money?",
+        options: ["A. Keep thinking that working for money is enough.", "B. Focus on saving only and avoid investing.", "C. Learn to make money work for you instead of just working for money.", "D. Borrow money to buy liabilities.", "E. Avoid building assets to reduce risk."],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 40,
+        question: "40. Among all my friends. David is the … at managing his finances.",
+        options: ["A. good", "B. better", "C. best", "D. more good", "E. goodest"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 41,
+        question: "41. This budgeting app is … than the one I used before.",
+        options: ["A. useful", "B. more useful", "C. most useful", "D. usefuller", "E. usefullest"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 42,
+        question: "42. My brother spends money… than I do.",
+        options: ["A. recklessly", "B. more recklessly", "C. most recklessly", "D. recklesser", "E. recklessest"],
+        answer: 1 // Opsi B
+    },
+    {
+        id: 43,
+        question: "43. Of all the tips I've learned, tracking expenses is the ... one.",
+        options: ["A. important", "B. more important", "C. most important", "D. importantly", "E. importantest"],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 44,
+        question: "44. Jake tries to invest his money … than before",
+        options: ["A. smartly", "B. smarter", "C. smartest", "D. more smartly", "E. smartlier"],
+        answer: 3 // Opsi D
+    },
+    {
+        id: 45,
+        question: "45. Look at the picture:",
+        image: "https://images.prodia.technology/art/ad35df51-40be-45a2-9477-94d70b6bb29a.jpg",
+        options: ["A. They are planting paddies.", "B. They are harvesting together.", "C. They are planting some trees.", "D. They are working in the rice field.", "E. They are releasing the traditional machine."],
+        answer: 3 // Opsi D lebih umum mencakup kegiatannya
+    },
+    {
+        id: 46,
+        question: "46. Look at the picture:",
+        image: "https://images.prodia.technology/art/7c83f946-b63e-46cf-ab22-26244cfb929b.jpg",
+        options: ["A. There are lots of stuff on the table.", "B. The apples are on the top of the books.", "C. There is a bucket of flowers on the books.", "D. There are few books, fruits and salads.", "E. There are many attires on the table."],
+        answer: 0 // Opsi A
+    },
+    {
+        id: 47,
+        question: "47. Look at the picture:",
+        image: "https://images.prodia.technology/art/cf7a9f60-5a39-44aa-9343-8686e082ef54.jpg",
+        options: ["A. The man has skinny body.", "B. He is wearing sun glasses.", "C. The man is smiling sadly.", "D. The man is wearing a formal suit.", "E. He is wearing something to cover his head."],
+        answer: 4 // Opsi E (Beanie hat)
+    },
+    {
+        id: 48,
+        question: "48. Look at the picture:",
+        image: "https://images.prodia.technology/art/509b552d-bc44-48f5-93df-f4e3c988a10b.jpg",
+        options: ["A. The man on the boat is catching the big fish.", "B. The woman is standing on the left side of the boat.", "C. The woman is catching the fish with the strong power.", "D. They are paddling the boat slowly to catch the big fish.", "E. They are sitting together on the boat and watching the view."],
+        answer: 0 // Opsi A
+    },
+    {
+        id: 49,
+        question: "49. Look at the picture:",
+        image: "https://images.prodia.technology/art/26257d07-2c93-4a6c-94cc-19c9e54a02be.jpg",
+        options: ["A. Many pictures are hang on the wall", "B. There is a pillow on the chair.", "C. The cushions and bolsters are on the bed", "D. The lamps are close to the wardrobe.", "E. There is no any blanket in that room."],
+        answer: 2 // Opsi C
+    },
+    {
+        id: 50,
+        question: "50. Two days ago, Karita …. an accident.",
+        options: ["A. Get", "B. Got", "C. Gets", "D. Getting", "E. Have got"],
+        answer: 1 // Opsi B (Past Tense)
+    }
+];
+
+function loadQuiz() {
+    const quizContainer = document.getElementById('quiz-container');
+    
+    quizData.forEach((item, index) => {
+        if(item.type === "section") {
+            const sectionDiv = document.createElement('div');
+            sectionDiv.innerHTML = item.html;
+            quizContainer.appendChild(sectionDiv);
+            return;
+        }
+
+        const qBlock = document.createElement('div');
+        qBlock.className = 'question-block';
+        qBlock.id = `qblock-${item.id}`;
+
+        // Pertanyaan teks
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerHTML = item.id + ". " + item.question;
+        qBlock.appendChild(qText);
+
+        // Jika ada gambar soal
+        if(item.image) {
+            const img = document.createElement('img');
+            img.src = item.image;
+            img.className = 'question-img';
+            qBlock.appendChild(img);
+        }
+
+        // Pilihan ganda
+        const optionsList = document.createElement('ul');
+        optionsList.className = 'options';
+
+        item.options.forEach((opt, optIndex) => {
+            const optItem = document.createElement('li');
+            optItem.className = 'option-item';
+            optItem.innerText = opt;
+            
+            // Logika ketika salah satu opsi diklik
+            optItem.onclick = function() {
+                checkAnswer(item.id, optIndex, item.answer, optionsList);
+            };
+            
+            optionsList.appendChild(optItem);
+        });
+
+        qBlock.appendChild(optionsList);
+        quizContainer.appendChild(qBlock);
+    });
+}
+
+function checkAnswer(questionId, selectedIdx, correctIdx, optionsList) {
+    const items = optionsList.getElementsByTagName('li');
+    
+    // Kunci semua opsi agar tidak bisa diklik lagi setelah menjawab
+    for (let i = 0; i < items.length; i++) {
+        items[i].classList.add('disabled');
+        
+        // Tandai jawaban yang benar dengan warna hijau otomatis
+        if (i === correctIdx) {
+            items[i].classList.add('correct');
+        }
+    }
+    
+    // Jika pilihan user salah, tandai pilihan tersebut dengan warna merah
+    if (selectedIdx !== correctIdx) {
+        items[selectedIdx].classList.add('incorrect');
+    }
+}
+
+// Jalankan fungsi load data saat halaman dibuka
+window.onload = loadQuiz;
+</script>
+
+</body>
+</html>
